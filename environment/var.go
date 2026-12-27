@@ -1,12 +1,30 @@
 package environment
 
+import (
+	"fmt"
+	"os"
+)
+
 const (
 	Url = "https://api.binance.com"
 	//Url         = "https://199.59.149.236:443"
-	BaApiKey    = "9gMUWEmkTqWGLCWsrFWEOooUF8MQu2ntCNIiqiazI4q9WCzLOrFn34dQ6PpE2FJM"
-	BaApiSecret = "5BeOs2kLIEF5p7EegM4uEedlUGKrYD7I6kVvS02UmbKh8TiN4qvGlLYNqVZgR3bf"
-	Signature   = "7316409891bbfe7599164e8d749cba5419b00f40f83432fba1c2cd2e29f0d1a5"
 )
+
+// LoadCredentials reads Binance credentials from the process environment.
+// Keeping secrets outside the source tree prevents accidental disclosure when
+// the repository is cloned, forked, or mirrored.
+func LoadCredentials() (apiKey, apiSecret, baseURL string, err error) {
+	apiKey = os.Getenv("BINANCE_API_KEY")
+	apiSecret = os.Getenv("BINANCE_API_SECRET")
+	baseURL = os.Getenv("BINANCE_BASE_URL")
+	if baseURL == "" {
+		baseURL = Url
+	}
+	if apiKey == "" || apiSecret == "" {
+		return "", "", "", fmt.Errorf("BINANCE_API_KEY and BINANCE_API_SECRET must be set")
+	}
+	return apiKey, apiSecret, baseURL, nil
+}
 
 // 自定义切片排序
 type Coins struct {

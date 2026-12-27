@@ -18,9 +18,9 @@ import (
 )
 
 var (
-	apiKey    string = env.BaApiKey
-	secretKey string = env.BaApiSecret
-	baseURL   string = env.Url
+	apiKey    string
+	secretKey string
+	baseURL   string
 )
 
 func getAllKindOfCoinsAndNullCoins(client *binance_connector.Client) ([]string, []string) {
@@ -103,6 +103,13 @@ func getKLinesOfCoin(client *binance_connector.Client, sysbol string) []*binance
 }
 
 func main() {
+	var err error
+	apiKey, secretKey, baseURL, err = env.LoadCredentials()
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+
 	// Initialise the client
 	client := binance_connector.NewClient(apiKey, secretKey, baseURL)
 
